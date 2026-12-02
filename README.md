@@ -88,7 +88,7 @@ The app also shows six lightweight data-contract checks under **Overview → Das
 
 **Current-report screenshot evidence is not complete.** The files below are older Power BI captures; they are retained for historical reference only and do not demonstrate the repaired PBIP report. Capture fresh screenshots from Power BI Desktop after manually checking all seven current pages. The live link above opens the separate Streamlit demo, not the Power BI report.
 
-| Historical page | Older capture (not current-report evidence) |
+| Historical page | Capture |
 |---|---|
 | Executive Overview | [Executive.png](screenshots/Executive.png) |
 | User Analytics | [UserAnalytics.png](screenshots/UserAnalytics.png) |
