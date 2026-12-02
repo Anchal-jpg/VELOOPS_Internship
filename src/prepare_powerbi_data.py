@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
-ROOT_DIR = Path(r"D:\VELOOPS_DATA_ANALYTICS\VELOOP-Product-Analytics")
+ROOT_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT_DIR / "src"
 PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
@@ -27,6 +27,11 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from data_loader import DataLoader
+
+
+def _is_user_active(value):
+    return str(value).strip().lower() in {"yes", "true", "1"}
+
 
 def prepare_tables():
     print("Loading raw source datasets...")
@@ -193,7 +198,7 @@ def prepare_tables():
             referrer_id = np.random.choice(available_referrers)
             
         share_channel = np.random.choice(["WhatsApp", "Telegram", "Instagram", "Direct Link", "SMS"], p=[0.45, 0.25, 0.15, 0.10, 0.05])
-        is_activated = invitee["is_active_7d"]
+        is_activated = _is_user_active(invitee["is_active_7d"])
         bounty_pts = 100 if is_activated else 0
         
         ref_records.append({

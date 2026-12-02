@@ -1,111 +1,104 @@
-# VELOOP Rewards — Enterprise Product Analytics & Business Intelligence
-[![CI/CD Data Quality Tests](https://img.shields.io/badge/pytest-27%2F27%20passing-brightgreen.svg)](tests/)
-[![Power BI](https://img.shields.io/badge/Power%20BI-7%20Pages%20%7C%2047%20DAX-yellow.svg)](powerbi/)
-[![Data Quality Score](https://img.shields.io/badge/Data%20Quality-100%25%20Clean-blue.svg)](reports/Data_Quality_Audit.xlsx)
-[![Readiness Score](https://img.shields.io/badge/Readiness-94.5%25%20Certified-success.svg)](reports/VELOOP_Data_Readiness_Scorecard.xlsx)
+# VELOOP Rewards Product Analytics
 
-## 📌 Executive Overview
-This repository contains the complete, production-grade deliverables for the **VELOP Rewards Data Analyst Internship Task 01** covering the full 25-day execution scope (27 October 2026 – 24 November 2026).
+## What this repository contains
 
-It bridges the gap between high-level business goals and technical engineering execution, delivering an enterprise dimensional data warehouse model, an automated data quality gatekeeping engine, standard event tracking plans, and a certified **7-Page Microsoft Power BI reporting suite**.
+This is an analytics prototype built from the simulated/test-pack workbooks supplied for the VELOOP Rewards assignment. It is **not connected to VELOOP production systems** and its figures are not actual company performance. Use it to review definitions, test reporting flows and identify the events and data contracts needed for production analytics.
 
----
+The project includes:
 
-## 🗂️ Complete Deliverables Architecture
+- An interactive seven-section local dashboard in [`app.py`](app.py) (Overview, Users, Engagement, Earnings, Wallet, Withdrawals, Referrals).
+- Source inspection, data-quality rules and reproducible processed-table generation in [`src/`](src/).
+- Automated tests in [`tests/`](tests/).
+- Proposed event, KPI, data-model and operating specifications in [`documentation/`](documentation/).
+- A Power BI project and seven existing Power BI captures in [`powerbi/`](powerbi/) and [`screenshots/`](screenshots/).
 
-```
-VELOOP-Product-Analytics/
-│
-├── powerbi/                                    # Microsoft Power BI Production Suite
-│   ├── VELOP_Complete_Analytics.pbip           # Native Power BI Project (Double click to open)
-│   ├── VELOP_Complete_Analytics_Dashboard.pbit # Power BI Template Package
-│   ├── PowerBI_DAX_Measures.xlsx               # 47 Verified DAX Measures Catalogue
-│   ├── Dashboard_Blueprint.xlsx                # 7-Page Wireframes & Visual Layout Grid
-│   ├── Dashboard_Validation_Report.md          # 100% Ground-Truth Empirical Reconciliation
-│   └── README_PowerBI.md                       # Power BI Execution Guide
-│
-├── documentation/                              # Enterprise Specifications & Data Models
-│   ├── Remaining_Work_Status.xlsx              # Master Traceability Matrix (100% Completed)
-│   ├── Data_Dictionary.xlsx                    # 88 Enterprise Attributes across 11 Entities
-│   ├── Entity_Relationship_Diagram.png         # High-Resolution 300 DPI Data Model ERD
-│   ├── Entity_Relationship_Diagram.mmd         # Mermaid ERD Source Code
-│   ├── Event_Tracking_Plan.xlsx                # 42 Client/Server Event Specifications
-│   ├── KPI_Catalogue.xlsx                      # 38 Standardized Platform KPIs across 9 Areas
-│   ├── Data_Quality_Control_Framework.xlsx     # 5-Layer Quality Gate Architecture & SLAs
-│   ├── Developer_Analytics_Handoff.xlsx        # API Contracts & QA Test Acceptance Criteria
-│   ├── Data_Pipeline_Diagram.png               # Lakehouse Medallion Pipeline Architecture
-│   └── Data_Governance_Framework.xlsx          # PII Classification, RBAC & DPDP/GDPR
-│
-├── reports/                                    # Executive Reports & Audits
-│   ├── Final_VELOOP_Analytics_Blueprint.md     # Master Deliverable (All 29 Report Sections)
-│   ├── Final_VELOOP_Analytics_Blueprint.pdf    # Publication-Quality Executive PDF
-│   ├── Data_Quality_Audit.xlsx                 # 6-Dimension Scorecard (Clean vs Messy)
-│   ├── Data_Quality_Findings.md                # Defect Root-Cause Analysis
-│   ├── Complete_Data_Profiling_Report.md       # Empirical Statistical Profiling Report
-│   └── VELOOP_Data_Readiness_Scorecard.xlsx    # Domain-by-Domain Production Readiness Scorecard
-│
-├── sql/                                        # Database DDL & Analytical Queries
-│   ├── Proposed_Database_Schema.sql            # PostgreSQL DDL with Constraints & Indexes
-│   ├── data_quality_queries.sql                # SQL Anomaly Detection Queries
-│   └── initial_analytics_queries.sql           # DAU, Retention & Cohort Views
-│
-├── src/                                        # Modular Python Automation Pipeline
-│   ├── data_loader.py                          # Robust Raw & Simulated Dataset Loader
-│   ├── data_quality_rules.py                   # Automated Assertion Rule Engine
-│   ├── prepare_powerbi_data.py                 # Star-Schema CSV Exporter (10 Tables)
-│   ├── generate_phase3_artifacts.py            # Data Dictionary & ERD Generator
-│   ├── generate_phase4_artifacts.py            # KPI Catalogue Generator
-│   ├── generate_phase5_phase6_artifacts.py     # Data Quality & Control Generator
-│   └── generate_powerbi_assets.py              # Power BI Assets & PBIP Builder
-│
-├── tests/                                      # Automated Test Suite (Pytest)
-│   ├── test_data_quality.py                    # 12 Data Quality Dimension Assertions
-│   ├── test_data_loader.py                     # Schema & Shape Tests
-│   ├── test_data_validation.py                 # Business Logic Invariants
-│   └── test_profiling.py                       # Statistical Distribution Checks
-│
-└── data/                                       # Raw & Processed Lakehouse Storage
-    ├── raw/                                    # Original Immutable XLSX Datasets
-    └── processed/                              # Clean Star-Schema CSVs for Power BI
+## Data provenance and limits
+
+| Data | Classification | What it can support |
+|---|---|---|
+| `data/raw/VELoop_Rewards_Data_01.xlsx` | Supplied assignment data; simulated/test-pack profile data | User/account profile examples and XP snapshot analysis |
+| `data/raw/VELOOP_Simulated_User_Behavior_1000.xlsx` | Explicitly simulated behaviour | Session, feature-event, task and milestone demonstration metrics |
+| `data/processed/fct_wallet_ledger.csv` | Derived model: fixed task/milestone credit assumptions | Dashboard layout and ledger schema demonstration only; not a production ledger |
+| `data/processed/fct_withdrawals.csv` | Randomly generated modeled benchmark rows | Status, method and latency visual prototypes only; not real requests or payouts |
+| `data/processed/fct_referrals.csv` | Modeled referral edges and randomly assigned channels | Schema and activation-proxy demonstration only; not verified attribution or channel ROI |
+
+The supplied source files do not contain a transactional wallet ledger, withdrawal history, payout gateway callbacks, refunds, or a relational referral graph. The generated wallet rows contain credits only. The withdrawal model has Completed/Rejected/Pending statuses but no explicit gateway failure, refund or status-history events. The referral channel is assigned during modeling; it must not be used to claim which channel performs best.
+
+The user table includes personal fields. The dashboard displays aggregate measures and does not intentionally expose user names or email addresses. Do not publish raw records or upload these files to a public service.
+
+The public dashboard uses the separate `dashboard_data/` export, not the source or full processed tables. It contains only fields required by the visuals, replaces user and record keys with synthetic IDs, and excludes names, email addresses, city, and other unused profile fields. These are still simulated assignment metrics, not VELOOP production data.
+
+## Run locally
+
+Use Python 3.10 or later. From the repository root in PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
----
+The app reads the curated CSVs from `dashboard_data/`. To rebuild those files from the local processed tables, first run:
 
-## 📊 Power BI Dashboard Highlights (7 Pages)
+```powershell
+python src/prepare_powerbi_data.py
+python src/export_dashboard_demo_data.py
+```
 
-1. **Executive Overview:** Platform health, total users (1,000), active users (612 / 61.2%), task completion rate (79.3%), 30-day retention (58.4%), and monthly growth trends.
-2. **User Analytics:** Demographics (mean age: 27.4 yrs), account status distribution (Active 61.2%, Inactive 20.3%, Suspended 18.5%), geographic distribution (Maharashtra, UP, Karnataka leading), and acquisition channels.
-3. **Engagement Analytics:** DAU, WAU, MAU, DAU/MAU Stickiness ratio (18.2%), average session duration (14.0 mins), and feature usage ranking (scratch card, spin wheel, daily check-in).
-4. **Earning & Reward Analytics:** Task performance across categories, failure rate breakdown (36.1% offerwall timeouts, 26.1% captcha), milestone progression, and points accumulation velocity.
-5. **Wallet Analytics:** Total circulating points liability (382,410 XP), balance distribution brackets, high-balance user monitoring (312 users with >=500 XP), and inactive wallet liability (19.8%).
-6. **Withdrawal Analytics:** Payout volumes (701 requests), fulfillment rate (85.2%), rejection rate (9.7%), payment method preference (UPI 55.4%, PayPal 20.0%), and mean turnaround time (6.8 hours).
-7. **Referral Analytics:** Referral conversion funnel, activation rate (62.2%), viral coefficient K-factor (0.19), top referrer leaderboard, and channel attribution (WhatsApp 45.4%).
+Use the sidebar to filter account status, state, acquisition source and activity date. Date filters apply to activity/fact tables; user profile snapshot metrics are not recalculated for the selected activity dates. The source workbooks and full processed tables are local inputs and are not required to run a clean clone because the sanitized demo tables are included.
 
----
+## Deploy a public manager link
 
-## 🧪 Automated Testing & Quality Gate
+The GitHub repository is public, so the Community Cloud app and its checked-in demo data are publicly viewable. The included `dashboard_data/` files are minimized simulated demo data with synthetic keys; do not add source workbooks or full processed tables to a public commit.
 
-Run all 27 automated unit tests from the workspace root:
+1. Push the dashboard code and `dashboard_data/` files to the `main` branch of [VELOOPS_Internship](https://github.com/Anchal-jpg/VELOOPS_Internship).
+2. Sign in at [Streamlit Community Cloud](https://share.streamlit.io/) with the GitHub account that has admin access to the repository.
+3. Choose **Create app**, then select repository `Anchal-jpg/VELOOPS_Internship`, branch `main`, and entrypoint `app.py`.
+4. Deploy. When the build completes, copy the generated `*.streamlit.app` URL and send it to your manager.
+
+Community Cloud redeploys when the connected branch changes. The live app will show simulated analytics only; it is not connected to VELOOP systems.
+
+## Data validation evidence
+
+Run the automated suite from the repository root:
 
 ```powershell
 python -m pytest tests/ -v
 ```
 
-**Results:** `27 passed in 34.16s` with 100% pass rate.
+Verified in this workspace on 2026-12-02 with Python 3.13.5 and pytest 9.1.1: **35 passed in 29.70s**. The suite includes positive checks on clean source data, expected detection of injected defects in the messy audit sheet, relational checks, referral-model regression checks, and the privacy-minimized dashboard export. Passing tests mean the tested assertions passed for these files; they do not prove that all data are 100% accurate or production-ready.
 
----
+The app also shows six lightweight data-contract checks under **Overview → Dashboard data checks and evidence**. Those checks are distinct from pytest.
 
-## 🚀 How to Open the Power BI Solution
+## Dashboard evidence
 
-1. Ensure **Microsoft Power BI Desktop** is installed.
-2. Navigate to `powerbi/` and double click:
-   [`powerbi/VELOP_Complete_Analytics.pbip`](file:///D:/VELOOPS_DATA_ANALYTICS/VELOOP-Product-Analytics/powerbi/VELOP_Complete_Analytics.pbip)
-3. Power BI Desktop will automatically open the project, bind to the processed CSVs in `data/processed/`, and render all 7 pre-built dashboard pages with full interactivity!
+These are the existing Power BI Desktop captures. They document the prior Power BI report, not the new local Streamlit interface; recapture them from the final report before presenting screenshots as evidence of its current state.
 
----
+| Page | Screenshot |
+|---|---|
+| Executive Overview | ![Executive Overview](screenshots/Executive.png) |
+| User Analytics | ![User Analytics](screenshots/UserAnalytics.png) |
+| Engagement Analytics | ![Engagement Analytics](screenshots/EngagementAnalytics.png) |
+| Earning & Reward Analytics | ![Earning and Reward Analytics](screenshots/EarningandReward.png) |
+| Wallet Analytics | ![Wallet Analytics](screenshots/Wallet.png) |
+| Withdrawal Analytics | ![Withdrawal Analytics](screenshots/Withdrawal.png) |
+| Referral Analytics | ![Referral Analytics](screenshots/Referral.png) |
 
-## 📜 Authenticity & Ground Truth Policy
-All work strictly adheres to the VELOOP Authenticity Policy:
-- Original CSV files are preserved intact in `data/raw/`.
-- Synthetic vs confirmed vs modeled datasets are explicitly segregated.
-- No company financial performance or revenue figures were fabricated.
+## Connecting actual VELOOP data
+
+No live database/API credentials, production schema or access authorization were supplied, so this repository cannot connect to real VELOOP data on its own. For an operational deployment, VELOOP's data owner and engineering team must provide an approved read-only source or governed warehouse view, stable entity keys, event definitions, timezone/currency conventions, refresh expectations, access controls and a non-production validation environment. Replace the local CSV loading layer only after those contracts are confirmed. Keep credentials outside the repository in an approved secret manager.
+
+Before production sign-off, reconcile live wallet balances to immutable debit/credit ledger entries, load withdrawal lifecycle and refund events, and capture referral click-to-qualified-activation events with trusted channel attribution. Until then, financial and referral panels remain labeled modeled examples.
+
+## Power BI project and screenshots
+
+The PBIP and PBIT files are included for inspection in [`powerbi/`](powerbi/). The PBIP currently contains local absolute CSV source paths, so it is **not portable as checked in**. Open it in Power BI Desktop only after reviewing/updating the Power Query source paths for the current machine and validating the model refresh, relationships, measures and all seven pages. A successful pytest run does not validate Power BI visuals or DAX.
+
+## Timeline and assignment scope
+
+The original assignment is organized as a 12-day task structure. The repository's 25-day wording refers to an extended work plan across the same deliverable areas, not evidence that the original brief required 25 separate task days or that every operational integration was completed. Days 13–25 should be treated as extension/documentation and prototype work unless contemporaneous records establish otherwise. The supplied data gaps and the local-only dashboard remain outstanding dependencies for production readiness.
+
+## Repository links
+
+Canonical repository: [github.com/Anchal-jpg/VELOOPS_Internship](https://github.com/Anchal-jpg/VELOOPS_Internship). Use this HTTPS repository URL when sharing the project; local drive paths and `file:///` links are not shareable.
