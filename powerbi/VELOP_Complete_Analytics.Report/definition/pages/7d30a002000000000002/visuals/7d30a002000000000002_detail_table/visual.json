@@ -1,0 +1,90 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "7d30a002000000000002_detail_table",
+  "position": {
+    "x": 820,
+    "y": 180,
+    "z": 1200,
+    "height": 350,
+    "width": 440,
+    "tabOrder": 1200
+  },
+  "visual": {
+    "visualType": "table",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_users"
+                    }
+                  },
+                  "Property": "account_status"
+                }
+              },
+              "queryRef": "dim_users.account_status",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_users"
+                    }
+                  },
+                  "Property": "Total Registered Users"
+                }
+              },
+              "queryRef": "dim_users.Total Registered Users",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {}
+        }
+      ]
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "3a0260322ffa8330a350",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_users"
+              }
+            },
+            "Property": "account_status"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "0af10232e74240926674",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_users"
+              }
+            },
+            "Property": "Total Registered Users"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

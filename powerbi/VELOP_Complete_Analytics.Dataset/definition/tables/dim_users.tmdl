@@ -1,0 +1,106 @@
+table dim_users
+	lineageTag: ce90f7b5-d944-52b7-b502-2b817957f69f
+
+	measure 'Total Registered Users' = DISTINCTCOUNT(dim_users[user_id])
+		lineageTag: dd7f59ab-2ea6-546c-a2d1-ac70d2900493
+
+	measure 'Active Users 7D' = CALCULATE([Total Registered Users], dim_users[is_active_7d] = "Yes")
+		lineageTag: 0d9672bd-49f8-5b98-a7a2-15e245f1c245
+
+	measure 'Active Users 30D' = CALCULATE([Total Registered Users], dim_users[is_active_30d] = "Yes")
+		lineageTag: 7752b2c5-c5f7-5273-9dcd-2b24b2f561de
+
+	measure 'Suspended Accounts' = CALCULATE([Total Registered Users], dim_users[account_status] = "Suspended")
+		lineageTag: e0003962-8271-57f4-b538-f2994d18e452
+
+	measure 'Average XP Balance' = AVERAGE(dim_users[xp_balance])
+		lineageTag: 5ed303e1-0950-592c-b2cd-f14e4538f330
+
+	measure 'Circulating XP' = SUM(dim_users[xp_balance])
+		lineageTag: 87805386-5a48-559e-bdd7-8e9655cfb09a
+
+	measure 'Referred Signups' = DISTINCTCOUNT(fct_referrals[invitee_id])
+		lineageTag: 38fa25c0-9d53-5771-aa1f-bef3f5a3d3e5
+
+	column user_id
+		dataType: string
+		isKey
+		lineageTag: 78201fe9-c9bd-55a5-bd97-169be0ebf9c0
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 4401d027-245a-5a81-b3cc-4cf7d048e86c
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column registration_datetime
+		dataType: dateTime
+		lineageTag: c5e8f109-a267-5d58-8f73-bef3ccb95c73
+		summarizeBy: none
+		sourceColumn: registration_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column acquisition_source
+		dataType: string
+		lineageTag: 7ed6bdf6-dcb1-5216-90f8-646da8155e0b
+		summarizeBy: none
+		sourceColumn: acquisition_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_status
+		dataType: string
+		lineageTag: eb5d7b12-b4fd-532c-aafd-ae165c180607
+		summarizeBy: none
+		sourceColumn: account_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_login_datetime
+		dataType: dateTime
+		lineageTag: 1801b809-0fa4-50dd-b215-14deb798f734
+		summarizeBy: none
+		sourceColumn: last_login_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column xp_balance
+		dataType: int64
+		lineageTag: aa58d97f-7fab-5cb9-bf47-57c003464330
+		summarizeBy: sum
+		sourceColumn: xp_balance
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active_7d
+		dataType: string
+		lineageTag: 5fecc58e-4057-5ca6-bd1e-2ef82c63a166
+		summarizeBy: none
+		sourceColumn: is_active_7d
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active_30d
+		dataType: string
+		lineageTag: effc982f-988a-5cd2-bfa4-32d49a2e5b73
+		summarizeBy: none
+		sourceColumn: is_active_30d
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_users-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Anchal-jpg/VELOOPS_Internship/main/dashboard_data/dim_users.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"user_id", type text}, {"state", type text}, {"registration_datetime", type datetime}, {"acquisition_source", type text}, {"account_status", type text}, {"last_login_datetime", type datetime}, {"xp_balance", Int64.Type}, {"is_active_7d", type text}, {"is_active_30d", type text}}, "en-US")
+				in
+				    TypedColumns

@@ -1,0 +1,78 @@
+table fct_wallet_ledger
+	lineageTag: e124063f-6b13-57ba-af5f-2e9fba79a23f
+
+	measure 'Ledger Transaction Count' = COUNTROWS(fct_wallet_ledger)
+		lineageTag: 0a8017f7-4467-5a83-98c5-620e5087dd38
+
+	measure 'Gross Credited Points' = CALCULATE(SUM(fct_wallet_ledger[points_amount]), fct_wallet_ledger[direction] = "CREDIT")
+		lineageTag: 439de959-0361-5e94-a714-8098b50d78a6
+
+	measure 'Distinct Wallet Users' = DISTINCTCOUNT(fct_wallet_ledger[user_id])
+		lineageTag: 67285c69-b03f-5154-9b2f-dbe5b76b8819
+
+	column transaction_id
+		dataType: string
+		isKey
+		lineageTag: 99ffcfa8-a1b4-5494-8449-81282eb67ed6
+		summarizeBy: none
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column user_id
+		dataType: string
+		lineageTag: 051a044e-8532-5d1e-84c5-13b0bef34247
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_type
+		dataType: string
+		lineageTag: 63c69308-ba59-5737-9153-7c81cff49c7b
+		summarizeBy: none
+		sourceColumn: transaction_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column points_amount
+		dataType: int64
+		lineageTag: 65e67048-57c7-501b-88af-6c1018f7e5d6
+		summarizeBy: sum
+		sourceColumn: points_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column direction
+		dataType: string
+		lineageTag: 3fb3e2e7-f587-5656-9352-3c3e20f130bc
+		summarizeBy: none
+		sourceColumn: direction
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 08a7569c-14a6-52ab-aeae-b77868f6eeee
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_date
+		dataType: dateTime
+		lineageTag: 620e18e6-c4c2-53c1-b56b-feec39d8f7e0
+		summarizeBy: none
+		sourceColumn: transaction_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_wallet_ledger-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Anchal-jpg/VELOOPS_Internship/main/dashboard_data/fct_wallet_ledger.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"transaction_id", type text}, {"user_id", type text}, {"transaction_type", type text}, {"points_amount", Int64.Type}, {"direction", type text}, {"status", type text}, {"transaction_date", type datetime}}, "en-US")
+				in
+				    TypedColumns

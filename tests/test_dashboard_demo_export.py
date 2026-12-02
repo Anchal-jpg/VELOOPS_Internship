@@ -54,9 +54,11 @@ def test_export_contains_only_allowlisted_columns_and_remaps_user_keys(tmp_path)
     export_dashboard_demo_data(source_dir, output_dir)
 
     users = pd.read_csv(output_dir / "dim_users.csv")
+    dates = pd.read_csv(output_dir / "dim_dates.csv")
     sessions = pd.read_csv(output_dir / "fct_sessions.csv")
     referrals = pd.read_csv(output_dir / "fct_referrals.csv")
 
+    assert list(dates.columns) == TABLE_COLUMNS["dim_dates.csv"]
     assert list(users.columns) == TABLE_COLUMNS["dim_users.csv"]
     assert "full_name" not in users.columns
     assert "email" not in users.columns

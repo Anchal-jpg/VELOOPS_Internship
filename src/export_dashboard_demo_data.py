@@ -10,6 +10,19 @@ SOURCE_DIR = ROOT_DIR / "data" / "processed"
 OUTPUT_DIR = ROOT_DIR / "dashboard_data"
 
 TABLE_COLUMNS = {
+    "dim_dates.csv": [
+        "date_key",
+        "calendar_date",
+        "year",
+        "quarter",
+        "month_num",
+        "month_name",
+        "month_year",
+        "day_of_month",
+        "day_of_week",
+        "day_of_week_num",
+        "is_weekend",
+    ],
     "dim_users.csv": [
         "user_id",
         "state",
@@ -108,7 +121,8 @@ def export_dashboard_demo_data(source_dir=SOURCE_DIR, output_dir=OUTPUT_DIR):
     user_ids = _identifier_map(tables["dim_users.csv"]["user_id"], "U")
     for filename, frame in tables.items():
         user_column = "invitee_id" if filename == "fct_referrals.csv" else "user_id"
-        _replace_identifiers(frame, user_column, user_ids, filename)
+        if user_column in frame.columns:
+            _replace_identifiers(frame, user_column, user_ids, filename)
         if filename == "dim_users.csv":
             if frame["user_id"].isna().any() or frame["user_id"].duplicated().any():
                 raise ValueError("dim_users.csv must have unique, non-null user IDs.")

@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["dim_dates","dim_users","fct_daily_activity","fct_feature_events","fct_referrals","fct_sessions","fct_tasks","fct_wallet_ledger","fct_withdrawals"]
+
+ref table dim_dates
+ref table dim_users
+ref table fct_daily_activity
+ref table fct_feature_events
+ref table fct_referrals
+ref table fct_sessions
+ref table fct_tasks
+ref table fct_wallet_ledger
+ref table fct_withdrawals

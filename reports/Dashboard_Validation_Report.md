@@ -9,17 +9,18 @@ This report distinguishes validation that can be reproduced from this repository
 From the repository root:
 
 ```powershell
-python -m pytest tests/ -v
-python src/prepare_powerbi_data.py
+python -m pytest -q
+python src/build_powerbi_demo_model.py
+python src/validate_powerbi_project.py powerbi
 ```
 
-The test command checks source file schemas, clean-source assertions, expected defects in the injected messy audit data, business invariants, and a referral-generation regression. Running the data preparation script rebuilds derived tables; it does not validate production records.
+The test command checks source file schemas, clean-source assertions, expected defects in the injected messy audit data, business invariants, a referral-generation regression, and generation of a self-contained Power BI date dimension. The model builder verifies the demo CSV schemas and regenerates the TMDL model. The project validator checks the PBIP/PBIR structure, pages, visuals, model relationships, portable sources, and date range. None of these commands validates production records.
 
-Recorded execution in the current workspace (2026-12-02, Python 3.13.5, pytest 9.1.1):
+Recorded execution in the current workspace (2026-12-02):
 
 ```text
-collected 33 items
-33 passed in 24.81s
+36 passed in 32.63s
+Power BI project validator: 10 checks passed, 0 failures
 ```
 
 The dashboard's **Overview → Dashboard data checks and evidence** section separately checks unique identifiers and selected user-key relationships. Those six checks do not replace pytest or a full data-quality audit.
@@ -39,7 +40,11 @@ Consequently, a passing test result is evidence only for the assertions that ran
 
 ## Power BI status
 
-`powerbi/VELOP_Complete_Analytics.Dataset/model.bim` references absolute CSV paths under one Windows workstation location. Refresh portability has not been demonstrated. The existing Power BI screenshots are previous captures; they should be recaptured only after the PBIP is opened, refreshed and checked in Power BI Desktop.
+The current deliverable is `powerbi/VELOP_Complete_Analytics.pbip`, using PBIR and a TMDL semantic model. The seven-page report opened in Power BI Desktop after the legacy canvas-deserialization issue was repaired. A refresh investigation found that the model's `dim_dates.csv` GitHub URL returned HTTP 404, while the other eight public CSV URLs returned HTTP 200 and their headers matched the model schema. The model now generates its calendar table in Power Query from the local demo calendar's date range instead of requesting the missing remote file.
+
+The earlier Desktop refresh showed 365 errors in `dim_dates`, caused by passing a datetime value to `Date.ToText`. The model builder now converts `calendar_date` with `Date.From` before formatting, and the regenerated TMDL passes the focused regression test and structural project validation. On 2026-12-02, a Desktop refresh of the repaired PBIP loaded `dim_dates` with 365 rows and 11 columns; the Earning & Reward page displayed populated task metrics.
+
+The refresh and one page's populated visuals are verified. The remaining six pages still need a manual visual review, and the existing screenshots are older captures that should be replaced only after that review. If prompted for credentials on a fresh machine, choose Anonymous for `raw.githubusercontent.com`.
 
 The Streamlit dashboard provides a reproducible local interactive view of the processed tables. It is not a substitute for approving a production data connection or validating the Power BI model.
 

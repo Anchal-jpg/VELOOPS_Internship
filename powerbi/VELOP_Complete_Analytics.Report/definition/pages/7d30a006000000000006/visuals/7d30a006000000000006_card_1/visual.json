@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "7d30a006000000000006_card_1",
+  "position": {
+    "x": 20,
+    "y": 65,
+    "z": 1000,
+    "height": 95,
+    "width": 280,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_withdrawals"
+                    }
+                  },
+                  "Property": "Total Withdrawal Requests"
+                }
+              },
+              "queryRef": "fct_withdrawals.Total Withdrawal Requests",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {}
+        }
+      ]
+    }
+  }
+}

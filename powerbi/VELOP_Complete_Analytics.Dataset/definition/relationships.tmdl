@@ -1,0 +1,62 @@
+relationship rel_users_sessions
+	fromColumn: fct_sessions.user_id
+	toColumn: dim_users.user_id
+
+relationship rel_users_tasks
+	fromColumn: fct_tasks.user_id
+	toColumn: dim_users.user_id
+
+relationship rel_users_daily_activity
+	fromColumn: fct_daily_activity.user_id
+	toColumn: dim_users.user_id
+
+relationship rel_users_feature_events
+	fromColumn: fct_feature_events.user_id
+	toColumn: dim_users.user_id
+
+relationship rel_users_wallet_ledger
+	fromColumn: fct_wallet_ledger.user_id
+	toColumn: dim_users.user_id
+
+relationship rel_users_withdrawals
+	fromColumn: fct_withdrawals.user_id
+	toColumn: dim_users.user_id
+
+relationship rel_users_referrals
+	fromColumn: fct_referrals.invitee_id
+	toColumn: dim_users.user_id
+
+relationship rel_dates_sessions
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_sessions.session_start
+	toColumn: dim_dates.calendar_date
+
+relationship rel_dates_tasks
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_tasks.task_date
+	toColumn: dim_dates.calendar_date
+
+relationship rel_dates_daily_activity
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_daily_activity.activity_date
+	toColumn: dim_dates.calendar_date
+
+relationship rel_dates_feature_events
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_feature_events.event_datetime
+	toColumn: dim_dates.calendar_date
+
+relationship rel_dates_wallet_ledger
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_wallet_ledger.transaction_date
+	toColumn: dim_dates.calendar_date
+
+relationship rel_dates_withdrawals
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_withdrawals.withdrawal_date
+	toColumn: dim_dates.calendar_date
+
+relationship rel_dates_referrals
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_referrals.referral_date
+	toColumn: dim_dates.calendar_date

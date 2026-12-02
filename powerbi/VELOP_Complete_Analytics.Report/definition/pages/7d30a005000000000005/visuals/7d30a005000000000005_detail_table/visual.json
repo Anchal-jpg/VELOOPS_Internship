@@ -1,0 +1,58 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "7d30a005000000000005_detail_table",
+  "position": {
+    "x": 820,
+    "y": 180,
+    "z": 1200,
+    "height": 350,
+    "width": 440,
+    "tabOrder": 1200
+  },
+  "visual": {
+    "visualType": "table",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_wallet_ledger"
+                    }
+                  },
+                  "Property": "transaction_type"
+                }
+              },
+              "queryRef": "fct_wallet_ledger.transaction_type",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_wallet_ledger"
+                    }
+                  },
+                  "Property": "Gross Credited Points"
+                }
+              },
+              "queryRef": "fct_wallet_ledger.Gross Credited Points",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {}
+        }
+      ]
+    }
+  }
+}

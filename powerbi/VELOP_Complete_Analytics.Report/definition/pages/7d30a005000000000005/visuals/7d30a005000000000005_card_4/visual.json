@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "7d30a005000000000005_card_4",
+  "position": {
+    "x": 935,
+    "y": 65,
+    "z": 1003,
+    "height": 95,
+    "width": 280,
+    "tabOrder": 1003
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_wallet_ledger"
+                    }
+                  },
+                  "Property": "Distinct Wallet Users"
+                }
+              },
+              "queryRef": "fct_wallet_ledger.Distinct Wallet Users",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {}
+        }
+      ]
+    }
+  }
+}

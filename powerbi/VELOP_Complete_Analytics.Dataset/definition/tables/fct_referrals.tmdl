@@ -1,0 +1,63 @@
+table fct_referrals
+	lineageTag: 9eb7a058-de47-5532-b77c-87267b5aeb85
+
+	measure 'Referral Records' = COUNTROWS(fct_referrals)
+		lineageTag: 3808390f-4cef-5d2b-8037-1e9991e50ff6
+
+	measure 'Activated Referral Records' = CALCULATE(COUNTROWS(fct_referrals), fct_referrals[status] = "Activated")
+		lineageTag: 1dec6be7-cb5c-58b1-884c-fd4a35abcb0e
+
+	measure 'Activated Referral Rate' = DIVIDE([Activated Referral Records], [Referral Records])
+		formatString: 0.0%
+		lineageTag: bf554801-eda8-594d-81c6-b99f5d7559b5
+
+	column referral_id
+		dataType: string
+		isKey
+		lineageTag: 8ffb8b7f-2aef-5281-b2d2-5e19b25c227b
+		summarizeBy: none
+		sourceColumn: referral_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column invitee_id
+		dataType: string
+		lineageTag: e192165f-b5ca-5e5e-88e5-5395f9cff709
+		summarizeBy: none
+		sourceColumn: invitee_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_channel
+		dataType: string
+		lineageTag: dedacb0f-88dd-5bd0-a925-8aedd016922c
+		summarizeBy: none
+		sourceColumn: share_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column referral_date
+		dataType: dateTime
+		lineageTag: f16d3a71-b4fb-5ab0-8069-4bdb633ed8d1
+		summarizeBy: none
+		sourceColumn: referral_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 16575671-069c-5274-b241-b7cabfba6896
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_referrals-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Anchal-jpg/VELOOPS_Internship/main/dashboard_data/fct_referrals.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"referral_id", type text}, {"invitee_id", type text}, {"share_channel", type text}, {"referral_date", type datetime}, {"status", type text}}, "en-US")
+				in
+				    TypedColumns

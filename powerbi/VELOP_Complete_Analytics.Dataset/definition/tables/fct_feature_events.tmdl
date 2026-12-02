@@ -1,0 +1,39 @@
+table fct_feature_events
+	lineageTag: b477e9c1-016b-5e17-8c02-6685fc7f97a7
+
+	measure 'Total Feature Events' = COUNTROWS(fct_feature_events)
+		lineageTag: b78c2415-e176-5be4-ab9a-0507811e8407
+
+	column user_id
+		dataType: string
+		lineageTag: fd280e8c-6201-5cea-aaa4-833c5388001a
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_datetime
+		dataType: dateTime
+		lineageTag: 21db0217-07a7-5765-afd1-bb1137f22737
+		summarizeBy: none
+		sourceColumn: event_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column feature_name
+		dataType: string
+		lineageTag: 62bf136a-02e7-56e3-8f1d-3a08a507a9b9
+		summarizeBy: none
+		sourceColumn: feature_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_feature_events-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Anchal-jpg/VELOOPS_Internship/main/dashboard_data/fct_feature_events.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"user_id", type text}, {"event_datetime", type datetime}, {"feature_name", type text}}, "en-US")
+				in
+				    TypedColumns

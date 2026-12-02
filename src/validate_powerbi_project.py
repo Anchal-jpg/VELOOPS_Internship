@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import re
 import sys
+import csv
+from datetime import date
 from pathlib import Path
 
 
@@ -70,13 +72,27 @@ def validate(project: Path) -> int:
                 {"name": match.group(1).strip().strip("'")}
                 for match in re.finditer(r"^\s*measure ([^\r\n=]+)", text, re.MULTILINE)
             ]
-            tables[table_name] = {"name": table_name, "columns": columns, "measures": measures}
+            tables[table_name] = {
+                "name": table_name,
+                "columns": columns,
+                "measures": measures,
+                "text": text,
+            }
     else:
         failures.append("Neither model.bim nor TMDL dataset definition exists")
         relationships = []
-    for table_name in ("dim_users", "dim_dates", "fct_sessions", "fct_tasks",
-                       "fct_feature_events", "fct_daily_activity", "fct_milestones",
-                       "fct_wallet_ledger", "fct_withdrawals", "fct_referrals"):
+    expected_tables = (
+        "dim_dates",
+        "dim_users",
+        "fct_sessions",
+        "fct_tasks",
+        "fct_feature_events",
+        "fct_daily_activity",
+        "fct_wallet_ledger",
+        "fct_withdrawals",
+        "fct_referrals",
+    )
+    for table_name in expected_tables:
         if table_name not in tables:
             failures.append(f"Model table missing: {table_name}")
 
@@ -132,12 +148,6 @@ def validate(project: Path) -> int:
     ]
     actual_names = []
     visual_count = 0
-    measure_names = {
-        measure["name"]
-        for table in tables.values()
-        for measure in table.get("measures", [])
-    }
-
     for page_id in pages_meta.get("pageOrder", []):
         page_dir = pages_root / page_id
         page_path = page_dir / "page.json"
@@ -175,7 +185,9 @@ def validate(project: Path) -> int:
                         prop = field["Measure"]["Property"]
                         if entity not in tables:
                             failures.append(f"Visual measure references missing table: {entity}")
-                        elif prop not in measure_names:
+                        elif prop not in {
+                            measure["name"] for measure in tables[entity].get("measures", [])
+                        }:
                             failures.append(f"Visual measure reference missing: {entity}.{prop}")
 
     if actual_names == expected_names:
@@ -183,20 +195,53 @@ def validate(project: Path) -> int:
     else:
         failures.append(f"Unexpected page names/order: {actual_names}")
     if visual_count == 56:
-        passed.append("56 valid visual definitions are present")
+        passed.append("56 visual definitions are present")
     else:
-        passed.append(f"{visual_count} visual definitions are present")
+        failures.append(f"Expected 56 visual definitions, found {visual_count}")
 
+    demo_data = project.parent / "dashboard_data"
+    expected_source = (
+        "https://raw.githubusercontent.com/Anchal-jpg/VELOOPS_Internship/main/"
+        "dashboard_data/"
+    )
     for table_name, table in tables.items():
-        csv_name = table_name + ".csv"
-        csv_path = project.parent / "data" / "processed" / csv_name
-        if csv_name in {
-            "dim_users.csv", "dim_dates.csv", "fct_sessions.csv", "fct_tasks.csv",
-            "fct_feature_events.csv", "fct_daily_activity.csv", "fct_milestones.csv",
-            "fct_wallet_ledger.csv", "fct_withdrawals.csv", "fct_referrals.csv",
-        }:
-            if not csv_path.exists():
-                failures.append(f"Partition source CSV missing: {csv_path}")
+        csv_path = demo_data / f"{table_name}.csv"
+        if not csv_path.is_file():
+            failures.append(f"Demo source CSV missing: {csv_path}")
+            continue
+        if "text" in table:
+            model_text = table["text"]
+            if "File.Contents(" in model_text or re.search(r"[A-Z]:[\\/]", model_text):
+                failures.append(f"Nonportable source path in {table_name}")
+            if table_name == "dim_dates":
+                if "Web.Contents(" in model_text or "List.Dates(" not in model_text:
+                    failures.append("Date dimension is not generated locally in Power Query")
+                dates_path = demo_data / "dim_dates.csv"
+                with dates_path.open(encoding="utf-8-sig", newline="") as source_file:
+                    dates = [
+                        date.fromisoformat((row.get("calendar_date") or "")[:10])
+                        for row in csv.DictReader(source_file)
+                        if row.get("calendar_date")
+                    ]
+                if dates:
+                    start_date, end_date = min(dates), max(dates)
+                    expected_start = (
+                        f"StartDate = #date({start_date.year}, {start_date.month}, {start_date.day})"
+                    )
+                    expected_end = (
+                        f"EndDate = #date({end_date.year}, {end_date.month}, {end_date.day})"
+                    )
+                    if expected_start not in model_text or expected_end not in model_text:
+                        failures.append("Date dimension range does not match the demo calendar")
+                else:
+                    failures.append("Demo calendar contains no dates")
+            elif f'{expected_source}{table_name}.csv' not in model_text:
+                failures.append(f"Unexpected or missing public demo source in {table_name}")
+            with csv_path.open(encoding="utf-8-sig") as source_file:
+                headers = next(csv.reader(source_file), [])
+            model_columns = {column["name"] for column in table["columns"]}
+            if model_columns != set(headers):
+                failures.append(f"Model columns do not match {csv_path.name}")
 
     report_out = project / "POWERBI_REPAIR_VALIDATION.md"
     lines = [

@@ -1,0 +1,57 @@
+table fct_sessions
+	lineageTag: 03fb457e-7a89-51a6-b3e8-bc6d6f1c6d30
+
+	measure 'Total Recorded Sessions' = COUNTROWS(fct_sessions)
+		lineageTag: c4eea147-8f4b-5307-bac2-8d9b42a7ae12
+
+	measure 'Average Session Duration Seconds' = AVERAGE(fct_sessions[session_duration_seconds])
+		lineageTag: 56c68683-6264-5820-b0bb-34909bf10396
+
+	measure 'Average Session Duration Minutes' = DIVIDE([Average Session Duration Seconds], 60)
+		lineageTag: 0457ca50-f7f6-5c70-b775-3cf1449479f7
+
+	measure 'Distinct Session Users' = DISTINCTCOUNT(fct_sessions[user_id])
+		lineageTag: a4cddb25-8896-5c4d-9bf2-e33f2e4145bc
+
+	column session_id
+		dataType: string
+		isKey
+		lineageTag: 3d733d91-d8e7-58ef-8240-011220aebfac
+		summarizeBy: none
+		sourceColumn: session_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column user_id
+		dataType: string
+		lineageTag: c71028fa-5633-5dbb-acf5-5e577798574c
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column session_start
+		dataType: dateTime
+		lineageTag: dbc83e74-fd22-506c-8be3-3d76365ee06f
+		summarizeBy: none
+		sourceColumn: session_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column session_duration_seconds
+		dataType: int64
+		lineageTag: 12ecee7d-503e-5286-906a-5d969a3fb77a
+		summarizeBy: sum
+		sourceColumn: session_duration_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_sessions-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Anchal-jpg/VELOOPS_Internship/main/dashboard_data/fct_sessions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"session_id", type text}, {"user_id", type text}, {"session_start", type datetime}, {"session_duration_seconds", Int64.Type}}, "en-US")
+				in
+				    TypedColumns

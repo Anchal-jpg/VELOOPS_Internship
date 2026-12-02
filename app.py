@@ -128,7 +128,16 @@ def _chart(fig, key):
         font_color="#334155",
         margin=dict(l=12, r=12, t=55, b=12),
         title_font=dict(size=16, color="#14213d"),
+        legend=dict(font=dict(color="#334155")),
         legend_title_text="",
+    )
+    fig.update_xaxes(
+        tickfont=dict(color="#334155"),
+        title_font=dict(color="#334155"),
+    )
+    fig.update_yaxes(
+        tickfont=dict(color="#334155"),
+        title_font=dict(color="#334155"),
     )
     st.plotly_chart(fig, width="stretch", key=key)
 

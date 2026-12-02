@@ -1,0 +1,114 @@
+table dim_dates
+	lineageTag: 2673ddd9-7b5f-56cf-881a-2079594baf25
+
+	column date_key
+		dataType: int64
+		isKey
+		lineageTag: 6eb5c4ef-c37b-5863-b115-86408c79ab7e
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column calendar_date
+		dataType: dateTime
+		lineageTag: de4fc156-5781-5eea-8696-4ca08ecdcc80
+		summarizeBy: none
+		sourceColumn: calendar_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		lineageTag: db41f5c9-ebc8-5a7e-bb2e-9ac9643bf9ad
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: string
+		lineageTag: d8c2916a-1f53-58a3-9a25-bdbba07234b8
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_num
+		dataType: int64
+		lineageTag: 5a7b17a6-ba8d-5e72-9be6-9505cd10cc70
+		summarizeBy: none
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 94f02d60-46cf-5902-8fb7-aba7a12e96f1
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_year
+		dataType: string
+		lineageTag: fef2df55-5795-5cbc-8e63-00e4dea2a433
+		summarizeBy: none
+		sourceColumn: month_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_month
+		dataType: int64
+		lineageTag: 14cf515d-b219-5116-8b07-c3ea7287f168
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: string
+		lineageTag: 222e3c8f-34eb-51bf-bf92-4932cbee8eec
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week_num
+		dataType: int64
+		lineageTag: 0affa92c-f57e-5e86-94d6-6ab451cab9c7
+		summarizeBy: none
+		sourceColumn: day_of_week_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 78565792-e92e-5771-a725-9187eec0a24b
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_dates-Partition = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2026, 1, 1),
+				    EndDate = #date(2026, 12, 31),
+				    DateList = List.Dates(StartDate, Duration.Days(EndDate - StartDate) + 1, #duration(1, 0, 0, 0)),
+				    DateTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"calendar_date"}, null, ExtraValues.Error),
+				    TypedCalendarDate = Table.TransformColumnTypes(DateTable, {{"calendar_date", type datetime}}, "en-US"),
+				    AddedDateKey = Table.AddColumn(TypedCalendarDate, "date_key", each Date.Year([calendar_date]) * 10000 + Date.Month([calendar_date]) * 100 + Date.Day([calendar_date]), Int64.Type),
+				    AddedYear = Table.AddColumn(AddedDateKey, "year", each Date.Year([calendar_date]), Int64.Type),
+				    AddedQuarter = Table.AddColumn(AddedYear, "quarter", each "Q" & Text.From(Date.QuarterOfYear([calendar_date])), type text),
+				    AddedMonthNumber = Table.AddColumn(AddedQuarter, "month_num", each Date.Month([calendar_date]), Int64.Type),
+				    AddedMonthName = Table.AddColumn(AddedMonthNumber, "month_name", each Date.MonthName([calendar_date], "en-US"), type text),
+				    AddedMonthYear = Table.AddColumn(AddedMonthName, "month_year", each Date.ToText(Date.From([calendar_date]), "MMM yyyy", "en-US"), type text),
+				    AddedDayOfMonth = Table.AddColumn(AddedMonthYear, "day_of_month", each Date.Day([calendar_date]), Int64.Type),
+				    AddedDayOfWeek = Table.AddColumn(AddedDayOfMonth, "day_of_week", each Date.DayOfWeekName([calendar_date], "en-US"), type text),
+				    AddedDayOfWeekNumber = Table.AddColumn(AddedDayOfWeek, "day_of_week_num", each Date.DayOfWeek([calendar_date], Day.Monday) + 1, Int64.Type),
+				    AddedWeekend = Table.AddColumn(AddedDayOfWeekNumber, "is_weekend", each [day_of_week_num] >= 6, type logical),
+				    ReorderedColumns = Table.ReorderColumns(AddedWeekend, {"date_key", "calendar_date", "year", "quarter", "month_num", "month_name", "month_year", "day_of_month", "day_of_week", "day_of_week_num", "is_weekend"})
+				in
+				    ReorderedColumns

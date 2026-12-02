@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "VELOP_Complete_Analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "acd200c3-3d29-4e49-b776-32d32040668c"
+  }
+}

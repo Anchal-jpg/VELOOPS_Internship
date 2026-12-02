@@ -1,0 +1,77 @@
+table fct_tasks
+	lineageTag: 32149893-6012-5257-9c15-dcc605a5e4d9
+
+	measure 'Total Task Attempts' = COUNTROWS(fct_tasks)
+		lineageTag: 924842c5-c9d4-5adc-93dc-b5c6a28fd9fb
+
+	measure 'Completed Tasks' = CALCULATE(COUNTROWS(fct_tasks), fct_tasks[task_status] = "Completed")
+		lineageTag: 15278ebf-d3d0-512d-abae-8338c0420be3
+
+	measure 'Failed Tasks' = CALCULATE(COUNTROWS(fct_tasks), fct_tasks[task_status] = "Failed")
+		lineageTag: a9d691a3-06e9-5b39-aa46-693fe1deb97a
+
+	measure 'Abandoned Tasks' = CALCULATE(COUNTROWS(fct_tasks), fct_tasks[task_status] = "Abandoned")
+		lineageTag: 7fea9ede-4187-5cc8-9390-693535c046fa
+
+	measure 'Task Completion Rate' = DIVIDE([Completed Tasks], [Total Task Attempts])
+		formatString: 0.0%
+		lineageTag: fcb01ebb-e124-5558-ac99-74645d0b2e44
+
+	column activity_id
+		dataType: string
+		isKey
+		lineageTag: ffea80a5-2918-5ea8-b6e8-42684aac4df2
+		summarizeBy: none
+		sourceColumn: activity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column user_id
+		dataType: string
+		lineageTag: 54832b9d-4d01-5ba7-9e91-621da40d5c2c
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column task_category
+		dataType: string
+		lineageTag: 6ff084f0-c23f-518d-82cd-14798cd9167f
+		summarizeBy: none
+		sourceColumn: task_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column task_status
+		dataType: string
+		lineageTag: f4da3b85-44ac-5d2e-b20b-6bceac7c5299
+		summarizeBy: none
+		sourceColumn: task_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column failure_reason
+		dataType: string
+		lineageTag: bfc1c7e9-df5d-5e11-bed4-4ef1b097ed1e
+		summarizeBy: none
+		sourceColumn: failure_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column task_date
+		dataType: dateTime
+		lineageTag: b1268fbd-7ccf-52f6-9b7a-80d04d715934
+		summarizeBy: none
+		sourceColumn: task_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_tasks-Partition = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Anchal-jpg/VELOOPS_Internship/main/dashboard_data/fct_tasks.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    TypedColumns = Table.TransformColumnTypes(PromotedHeaders, {{"activity_id", type text}, {"user_id", type text}, {"task_category", type text}, {"task_status", type text}, {"failure_reason", type text}, {"task_date", type datetime}}, "en-US")
+				in
+				    TypedColumns
